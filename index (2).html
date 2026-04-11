@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mina de Diamantes</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: white; text-align: center; margin: 0; padding: 10px; }
+        #placar-geral { font-size: 18px; color: #00e5ff; margin-bottom: 5px; }
+        #placar-atual { font-size: 24px; font-weight: bold; color: #ffeb3b; margin-bottom: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 300px; margin: 0 auto; }
+        .bloco { width: 70px; height: 70px; background: #5d4037; border: 3px solid #3e2723; border-radius: 8px; font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .bloco.revelado { background: #8d6e63; cursor: default; }
+        .status { margin-top: 20px; font-weight: bold; height: 30px; }
+        button { padding: 10px 20px; background: #4CAF50; border: none; color: white; border-radius: 5px; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="placar-geral">Pontos Totais: <span id="total">0</span></div>
+    <div id="placar-atual">Nesta Rodada: <span id="atual">0</span></div>
+
+    <div class="grid" id="campo"></div>
+    <div id="status" class="status"></div>
+    
+    <button onclick="resetarJogo()">Nova Rodada</button>
+
+    <script>
+        let pontosTotais = 0;
+        let pontosRodada = 0;
+        const totalEL = document.getElementById('total');
+        const atualEL = document.getElementById('atual');
+        const campo = document.getElementById('campo');
+        const status = document.getElementById('status');
+
+        function criarTabuleiro() {
+            campo.innerHTML = '';
+            status.innerText = 'Encontre os Diamantes!';
+            pontosRodada = 0;
+            atualEL.innerText = pontosRodada;
+
+            // Criar 16 blocos (3 são TNT, o resto é Diamante ou Terra)
+            let blocos = [];
+            for(let i=0; i<16; i++) {
+                if(i < 3) blocos.push('tnt');
+                else if(i < 10) blocos.push('diamante');
+                else blocos.push('terra');
+            }
+            // Embaralhar
+            blocos.sort(() => Math.random() - 0.5);
+
+            blocos.forEach(tipo => {
+                const div = document.createElement('div');
+                div.className = 'bloco';
+                div.innerText = '🧱'; // Ícone de terra/bloco
+                div.onclick = () => clicarNoBloco(div, tipo);
+                campo.appendChild(div);
+            });
+        }
+
+        function clicarNoBloco(div, tipo) {
+            if(div.classList.contains('revelado')) return;
+            div.classList.add('revelado');
+
+            if(tipo === 'tnt') {
+                div.innerText = '💣';
+                div.style.background = 'red';
+                status.innerText = 'BOOM! Você perdeu os pontos da rodada!';
+                pontosRodada = 0;
+                atualEL.innerText = pontosRodada;
+                finalizarRodada();
+            } else if(tipo === 'diamante') {
+                div.innerText = '💎';
+                pontosRodada += 10;
+                pontosTotais += 10;
+                atualEL.innerText = pontosRodada;
+                totalEL.innerText = pontosTotais;
+            } else {
+                div.innerText = '🟫'; // Apenas terra
+                status.innerText = 'Só terra... continue procurando!';
+            }
+        }
+
+        function finalizarRodada() {
+            // Desativa cliques
+            const blocos = document.querySelectorAll('.bloco');
+            blocos.forEach(b => b.onclick = null);
+        }
+
+        function resetarJogo() {
+            criarTabuleiro();
+        }
+
+        criarTabuleiro();
+    </script>
+</body>
+</html>
